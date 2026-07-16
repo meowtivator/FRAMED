@@ -170,7 +170,7 @@ export class GeminiEditPlanner implements EditPlanner {
             abortSignal: controller.signal,
             systemInstruction: ADVERSARIAL_EDITOR_INSTRUCTION,
             temperature: 0.2,
-            maxOutputTokens: 512,
+            maxOutputTokens: 2048,
             responseMimeType: "application/json",
             responseJsonSchema: editPlanJsonSchema
           }
@@ -202,7 +202,8 @@ export class GeminiEditPlanner implements EditPlanner {
       return plan;
     } catch (error) {
       this.logger.warn("[edit-plan] Gemini failed; using deterministic fallback", {
-        errorType: error instanceof Error ? error.name : "UnknownError"
+        errorType: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: error instanceof Error ? error.message : "Unknown error"
       });
       return this.fallback.createEditPlan(state);
     } finally {
