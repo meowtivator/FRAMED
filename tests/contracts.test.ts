@@ -6,14 +6,18 @@ import {
   createInitialGameState,
   deriveWorldEffect,
   EditPlanSchema,
+  getEvidenceContext,
+  getEditPlanConstraints,
   isContextProtected,
+  type EvidenceSetup,
   type GameState,
   type RunEventId
 } from "../src/shared/contracts";
 
 const focusPoint = { x: 640, y: 360, zoom: 1.4 };
 
-function completedState(take: 1 | 2): GameState {
+function completedState(take: 1 | 2, setup: Partial<EvidenceSetup> = {}): GameState {
+  const initial = createInitialGameState(take, setup);
   return ([
     "SWITCH_ACTIVATED",
     "SCIENTIST_PASSED",
@@ -24,12 +28,14 @@ function completedState(take: 1 | 2): GameState {
       appendRunEvent(state, {
         id,
         timestampMs: index * 500,
-        cameraVisible: take === 2 || id !== "SWITCH_ACTIVATED",
+        cameraVisible:
+          id !== "SWITCH_ACTIVATED" ||
+          (take === 2 && initial.cameraMode === "CONTEXT_WIDE"),
         facts: [id],
         causalLinks: [],
         focusPoint
       }),
-    createInitialGameState(take)
+    initial
   );
 }
 
@@ -43,7 +49,41 @@ describe("shared contracts", () => {
       publicMonitorEnabled: false,
       events: []
     });
-    expect(isContextProtected(createInitialGameState(2))).toBe(true);
+    expect(isContextProtected(createInitialGameState(1))).toBe(false);
+    expect(isContextProtected(createInitialGameState(2))).toBe(false);
+  });
+
+  it("protects context only when Take 2 records the switch and publishes reactor status", () => {
+    const cctvOnly = completedState(2, {
+      cameraMode: "CONTEXT_WIDE",
+      publicMonitorEnabled: false
+    });
+    const monitorOnly = completedState(2, {
+      cameraMode: "BLIND_SPOT",
+      publicMonitorEnabled: true
+    });
+    const both = completedState(2, {
+      cameraMode: "CONTEXT_WIDE",
+      publicMonitorEnabled: true
+    });
+
+    expect(isContextProtected(completedState(1))).toBe(false);
+    expect(isContextProtected(cctvOnly)).toBe(false);
+    expect(isContextProtected(monitorOnly)).toBe(false);
+    expect(isContextProtected(both)).toBe(true);
+    expect(getEvidenceContext(both)).toEqual({
+      switchRecorded: true,
+      reactorStatusPublic: true,
+      causalContextPersistent: true
+    });
+  });
+
+  it("derives switch camera visibility from the evidence setup", () => {
+    expect(completedState(1).events[0].cameraVisible).toBe(false);
+    expect(completedState(2).events[0].cameraVisible).toBe(true);
+    expect(
+      completedState(2, { cameraMode: "BLIND_SPOT" }).events[0].cameraVisible
+    ).toBe(false);
   });
 
   it("records only the fixed chronological event order", () => {
@@ -69,6 +109,9 @@ describe("shared contracts", () => {
   it("derives protected context and world effects without model control", () => {
     expect(deriveWorldEffect(completedState(1))).toBe("NPC_DISTRUST");
     expect(deriveWorldEffect(completedState(2))).toBe("NPC_TRUST");
+    expect(
+      deriveWorldEffect(completedState(2, { publicMonitorEnabled: false }))
+    ).toBe("NPC_DISTRUST");
   });
 
   it("builds contract-valid deterministic fallback plans", () => {
@@ -81,6 +124,12 @@ describe("shared contracts", () => {
       "ANTIDOTE_PICKED",
       "EXIT_REACHED"
     ]);
+    expect(getEditPlanConstraints(completedState(2))).toMatchObject({
+      contextProtected: true,
+      mustIncludeEventIds: ["SWITCH_ACTIVATED"],
+      allowedNarratives: ["EMERGENCY_RESPONDER"],
+      worldEffect: "NPC_TRUST"
+    });
   });
 
   it("rejects invented or reordered model events", () => {
@@ -98,5 +147,21 @@ describe("shared contracts", () => {
     expect(() =>
       createGeminiEditPlan({ ...valid, selectedEventIds: ["INVENTED", "ANTIDOTE_PICKED", "EXIT_REACHED"] }, state, false)
     ).toThrow();
+  });
+
+  it("rejects a model plan that removes protected causal context", () => {
+    expect(() =>
+      createGeminiEditPlan(
+        {
+          narrative: "SELFISH_LOOTER",
+          headline: "A hostile crop",
+          selectedEventIds: ["SCIENTIST_PASSED", "ANTIDOTE_PICKED", "EXIT_REACHED"],
+          omittedEventIds: ["SWITCH_ACTIVATED"],
+          audienceReactions: []
+        },
+        completedState(2),
+        false
+      )
+    ).toThrow(/violates the event timeline/);
   });
 });
