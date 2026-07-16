@@ -69,10 +69,10 @@ DEMO_MODE=true
 | --- | --- | --- |
 | `PORT` | `8080` | Express/Cloud Run listening port |
 | `GEMINI_API_KEY` | blank | Server-only Gemini Developer API key |
-| `GEMINI_MODEL` | blank | Gemini model name; blank selects fallback |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Gemini adversarial editor model |
 | `ENABLE_GEMINI` | `true` | Enables the Gemini planner when configuration is complete |
 | `DEMO_MODE` | `true` | Fixes the legal causal structure while still calling configured Gemini |
-| `GEMINI_TIMEOUT_MS` | `6000` | Hard request timeout before fallback |
+| `GEMINI_TIMEOUT_MS` | `20000` | Hard request timeout before fallback |
 | `ENABLE_OMNI` | `false` | Enables the optional live reconstruction fallback |
 | `OMNI_MODEL` | blank | Optional video model, e.g. `gemini-omni-flash-preview` |
 | `OMNI_TIMEOUT_MS` | `30000` | Separate strict timeout for the non-blocking video reconstruction |
@@ -128,7 +128,7 @@ gcloud run deploy framed \
   --region asia-northeast3 \
   --allow-unauthenticated \
   --service-account="framed-runtime@${PROJECT_ID}.iam.gserviceaccount.com" \
-  --set-env-vars ENABLE_GEMINI=true,DEMO_MODE=true,GEMINI_MODEL=gemini-2.5-flash,GEMINI_TIMEOUT_MS=6000 \
+  --set-env-vars ENABLE_GEMINI=true,DEMO_MODE=true,GEMINI_MODEL=gemini-3.5-flash,GEMINI_TIMEOUT_MS=20000 \
   --set-secrets GEMINI_API_KEY=gemini-api-key:1
 ```
 
