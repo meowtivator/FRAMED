@@ -19,6 +19,15 @@ import {
   type GenerateContent,
   type PlannerLogger
 } from "./planners.js";
+import {
+  DisabledReconstructionRenderer,
+  OptionalOmniRenderer,
+  ReconstructionInputSchema,
+  ReconstructionResultSchema,
+  createGoogleOmniGenerator,
+  type GenerateOmniVideo,
+  type ReconstructionRenderer
+} from "./reconstruction.js";
 
 const EditPlanRequestSchema = z.object({ state: GameStateSchema }).strict();
 
@@ -26,6 +35,8 @@ export interface AppOptions {
   env?: NodeJS.ProcessEnv;
   planner?: EditPlanner;
   generateContent?: GenerateContent;
+  generateOmniVideo?: GenerateOmniVideo;
+  reconstructionRenderer?: ReconstructionRenderer;
   logger?: PlannerLogger;
   staticDir?: string | false;
 }
@@ -36,8 +47,44 @@ export function createApp(options: AppOptions = {}) {
   const logger = options.logger ?? console;
   const planner =
     options.planner ?? createPlannerFromEnv(env, options.generateContent, logger);
+  const reconstructionRenderer =
+    options.reconstructionRenderer ??
+    createReconstructionRendererFromEnv(env, options.generateOmniVideo, logger);
 
   app.disable("x-powered-by");
+  app.post(
+    "/api/reconstruction",
+    express.json({ limit: "1mb" }),
+    async (request, response) => {
+      const parsed = ReconstructionInputSchema.safeParse(request.body);
+      if (!parsed.success) {
+        response.status(400).json({
+          error: "INVALID_RECONSTRUCTION_INPUT",
+          message: "A valid edit plan and one image data URL are required"
+        });
+        return;
+      }
+
+      try {
+        const result = ReconstructionResultSchema.safeParse(
+          await reconstructionRenderer.createReconstruction(parsed.data)
+        );
+        if (!result.success) {
+          logger.warn("[reconstruction] renderer returned invalid output; local broadcast remains active", {
+            issueCount: result.error.issues.length
+          });
+          response.json({ status: "FAILED", source: "OMNI" });
+          return;
+        }
+        response.json(result.data);
+      } catch (error) {
+        logger.warn("[reconstruction] renderer failed; local broadcast remains active", {
+          errorType: error instanceof Error ? error.name : "UnknownError"
+        });
+        response.json({ status: "FAILED", source: "OMNI" });
+      }
+    }
+  );
   app.use(express.json({ limit: "32kb" }));
 
   app.get("/health", (_request, response) => {
@@ -152,6 +199,36 @@ export function createPlannerFromEnv(
         : 6000,
     demoMode: readFlag(env.DEMO_MODE, true),
     generateContent,
+    logger
+  });
+}
+
+export function createReconstructionRendererFromEnv(
+  env: NodeJS.ProcessEnv,
+  generateOmniVideo?: GenerateOmniVideo,
+  logger: PlannerLogger = console
+): ReconstructionRenderer {
+  if (!readFlag(env.ENABLE_OMNI, false)) {
+    return new DisabledReconstructionRenderer();
+  }
+
+  const apiKey = env.GEMINI_API_KEY?.trim();
+  const model = env.OMNI_MODEL?.trim();
+  if ((!apiKey && !generateOmniVideo) || !model) {
+    logger.warn("[reconstruction] Omni configuration incomplete; renderer disabled");
+    return new DisabledReconstructionRenderer();
+  }
+
+  const configuredTimeout = Number(env.OMNI_TIMEOUT_MS);
+  const timeoutMs =
+    Number.isFinite(configuredTimeout) && configuredTimeout > 0
+      ? configuredTimeout
+      : 30_000;
+  return new OptionalOmniRenderer({
+    model,
+    timeoutMs,
+    generateVideo:
+      generateOmniVideo ?? createGoogleOmniGenerator(apiKey!, timeoutMs),
     logger
   });
 }

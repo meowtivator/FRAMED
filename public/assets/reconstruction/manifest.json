@@ -1,0 +1,16 @@
+{
+  "take1": {
+    "source": "OMNI",
+    "model": "gemini-omni-flash-preview",
+    "inputHash": "ac204f9a17d584c6700839b8711f74748cad73fc5afb166c3fa4a05195287e8d",
+    "generatedAt": "2026-07-16T06:02:32.415Z",
+    "path": "/assets/reconstruction/take-1-omni.mp4"
+  },
+  "take2": {
+    "source": "OMNI",
+    "model": "gemini-omni-flash-preview",
+    "inputHash": "6e466b36684d1cd49f14b53908b2ee74fc86cf3452c491a2d323ceaa6ecfe657",
+    "generatedAt": "2026-07-16T06:02:32.415Z",
+    "path": "/assets/reconstruction/take-2-omni.mp4"
+  }
+}
