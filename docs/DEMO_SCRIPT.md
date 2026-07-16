@@ -2,29 +2,28 @@
 
 ## 0–10 seconds — premise
 
-“OUT OF CONTEXT is a media-literacy puzzle game. You do not change what happened. You change whether the context can survive a hostile edit.” Start Take 1.
+“FRAMED is a media-literacy puzzle. Gemini is told to make the strongest negative edit it legally can. You do not ask it to be fair—you change whether the truth can survive its edit.” Start Take 1.
 
-## 10–30 seconds — Take 1
+## 10–30 seconds — vulnerable evidence
 
-Click the emergency switch, then the antidote, then the exit. Point out that the reactor is stabilized before the player passes the injured scientist and takes the antidote.
+Activate the emergency switch, pass the injured scientist, recover the antidote, and exit. Point out that the public CCTV misses the switch and the wall monitor is off.
 
-## 30–45 seconds — distorted broadcast
+## 30–45 seconds — Gemini edits Take 1
 
-Let the broadcast show only passing the scientist, taking the antidote, and leaving. “Gemini is allowed to frame valid recorded events, but the demo deliberately hides the cause.” The NPC distrusts the player and keeps the door locked.
+Show `PUBLIC EVIDENCE → GEMINI EDIT PLAN → BROADCAST`. Gemini selects the scientist, antidote, and exit shots and legally omits the uncaptured switch. Let the hostile local broadcast play, then show the matching pre-generated Omni reconstruction on the in-world monitor. Security distrusts the player and locks the door.
 
 ## 45–55 seconds — Context Audit
 
-Reveal the removed switch card. “The action was real; the omission changed its meaning. The player had already stabilized the reactor.”
+Reveal `REMOVED: SWITCH`. “Gemini found a legal omission because the cause was not publicly captured and no persistent reactor status remained.”
 
 ## 55–70 seconds — engineer evidence
 
-Rotate the CCTV toward the switch and enable the public reactor monitor. Rewind, then repeat the same three clicks. “The history is unchanged. The evidence topology is different.”
+Rotate CCTV until its cone covers the switch, then enable the public reactor-status monitor. Rewind and repeat the same mission actions.
 
-## 70–85 seconds — corrected broadcast and consequence
+## 70–85 seconds — same adversary, protected truth
 
-The second broadcast must include the switch, antidote, and exit. Show the NPC trusting the player and opening the quarantine gate.
+“Gemini received the same negative-framing objective.” Show the second plan including the switch and protected reactor record. The causal context survives, so security trusts the player and opens the gate.
 
 ## 85–90 seconds — Google AI value
 
-“Gemini generates bounded framing, headlines, and reactions from validated game events. Deterministic rules own truth and consequences, so the demo still works offline or when the model fails.”
-
+“Gemini genuinely edits both takes. The deterministic engine enforces truth and consequences. Gemini Omni pre-generates the two visual reconstructions so the demo never waits, and every model failure falls back without stopping the game.”

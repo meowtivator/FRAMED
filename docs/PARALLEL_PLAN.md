@@ -1,4 +1,4 @@
-# OUT OF CONTEXT — Parallel Delivery Plan
+# FRAMED — Parallel Delivery Plan
 
 ## Repository state
 
@@ -60,4 +60,3 @@ Integration order follows the contract: foundation, game core, assets, broadcast
 - Missing player/overlay art: commit deterministic placeholders at the exact final filenames.
 - Demo timing drift: `DEMO_MODE=true`, guided hotspots, skippable broadcasts, deterministic selectors.
 - Optional Omni scope: start only after all core gates pass; local Phaser broadcast remains authoritative.
-
