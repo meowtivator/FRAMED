@@ -14,14 +14,14 @@
       "width": 1280,
       "height": 720,
       "anchor": { "x": 0, "y": 0 },
-      "description": "Same laboratory composition after reactor stabilization, cyan lighting, antidote visible."
+      "description": "Same laboratory composition after stabilization: cyan reactor, injured scientist retained, antidote visible, exit unlocked."
     },
     "lab-antidote-taken": {
       "path": "lab/lab-antidote-taken.webp",
       "width": 1280,
       "height": 720,
       "anchor": { "x": 0, "y": 0 },
-      "description": "Stable laboratory with the antidote removed from its illuminated holder."
+      "description": "Identical stable laboratory with only the antidote removed from its illuminated holder."
     },
     "lab-retake": {
       "path": "lab/lab-retake.webp",
@@ -35,14 +35,21 @@
       "width": 96,
       "height": 128,
       "anchor": { "x": 0.5, "y": 1 },
-      "description": "Transparent placeholder responder sprite without the antidote."
+      "description": "Transparent responder idle sprite, grounded at the bottom-center anchor."
     },
     "player-carry": {
       "path": "lab/player-carry.png",
       "width": 96,
       "height": 128,
       "anchor": { "x": 0.5, "y": 1 },
-      "description": "Transparent placeholder responder sprite carrying a cyan antidote case."
+      "description": "Transparent responder sprite carrying the quarantine antidote."
+    },
+    "player-action": {
+      "path": "lab/player-action.png",
+      "width": 96,
+      "height": 128,
+      "anchor": { "x": 0.5, "y": 1 },
+      "description": "Transparent responder sprite operating the emergency switch."
     },
     "foreground": {
       "path": "lab/foreground.png",
