@@ -1,5 +1,18 @@
 # MVP Acceptance
 
+## P0 release gate — context survives hostile editing
+
+- [ ] A player can explain that Take 1 failed because the switch was outside effective CCTV coverage and reactor status was not persistently public.
+- [ ] `isContextProtected` is false until Take 2 has `CONTEXT_WIDE`, public monitor enabled, and a camera-visible switch event.
+- [ ] The engine, not Gemini, owns switch visibility, persistent causal evidence, allowed edit plans, and `WorldEffect`.
+- [ ] Context Audit shows actual incident, hostile broadcast, and both concrete evidence vulnerabilities.
+- [ ] The player visibly rotates the CCTV cone to cover the switch and powers on the wall monitor.
+- [ ] `REWIND / TAKE 2` stays disabled until both spatial preparation actions are complete.
+- [ ] Take 2 repeats the same four mission actions; later antidote/exit evidence retains the stabilized-reactor public record.
+- [ ] A protected edit cannot omit `SWITCH_ACTIVATED` or use an incompatible narrative.
+- [ ] Final proof shows `cause not captured → context removed → looter → locked` versus `cause captured and preserved → context survives → responder → opened`.
+- [ ] The full P0 loop passes with `ENABLE_GEMINI=false`; Omni remains outside the critical path.
+
 ## Experience
 
 - [ ] Start screen explains the mission and starts Take 1.
@@ -41,4 +54,3 @@
 - [ ] Alarm/stable and Take 1/Take 2 are visually distinct.
 - [ ] Headlines, timelines, reactions, focus rings, and controls remain readable.
 - [ ] Motion uses short transform/opacity transitions and respects reduced motion.
-

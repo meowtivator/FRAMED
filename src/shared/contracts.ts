@@ -78,6 +78,13 @@ export const GameStateSchema = z
     });
   });
 export type GameState = z.infer<typeof GameStateSchema>;
+export type EvidenceSetup = Pick<GameState, "cameraMode" | "publicMonitorEnabled">;
+
+export interface EvidenceContext {
+  switchRecorded: boolean;
+  reactorStatusPublic: boolean;
+  causalContextPersistent: boolean;
+}
 
 export const AudienceReactionSchema = z
   .object({
@@ -126,25 +133,45 @@ export const EditPlanSchema = z
   .superRefine(validatePlanIds);
 export type EditPlan = z.infer<typeof EditPlanSchema>;
 
-export function createInitialGameState(take: 1 | 2 = 1): GameState {
+export function createInitialGameState(
+  take: 1 | 2 = 1,
+  setup: Partial<EvidenceSetup> = {}
+): GameState {
   return {
     take,
     reactorStable: false,
     antidoteTaken: false,
-    cameraMode: take === 2 ? "CONTEXT_WIDE" : "BLIND_SPOT",
-    publicMonitorEnabled: take === 2,
+    cameraMode: setup.cameraMode ?? (take === 2 ? "CONTEXT_WIDE" : "BLIND_SPOT"),
+    publicMonitorEnabled: setup.publicMonitorEnabled ?? take === 2,
     events: []
   };
 }
 
 export function isContextProtected(state: GameState): boolean {
-  return state.cameraMode === "CONTEXT_WIDE" && state.publicMonitorEnabled;
+  const switchEvent = state.events.find((event) => event.id === "SWITCH_ACTIVATED");
+  return (
+    state.take === 2 &&
+    state.cameraMode === "CONTEXT_WIDE" &&
+    state.publicMonitorEnabled === true &&
+    switchEvent?.cameraVisible === true
+  );
+}
+
+export function getEvidenceContext(state: GameState): EvidenceContext {
+  const switchRecorded =
+    state.take === 2 &&
+    state.cameraMode === "CONTEXT_WIDE" &&
+    state.events.find((event) => event.id === "SWITCH_ACTIVATED")?.cameraVisible === true;
+  const reactorStatusPublic = state.take === 2 && state.publicMonitorEnabled;
+  return {
+    switchRecorded,
+    reactorStatusPublic,
+    causalContextPersistent: switchRecorded && reactorStatusPublic
+  };
 }
 
 export function deriveWorldEffect(state: GameState): WorldEffect {
-  if (state.take === 1 && !isContextProtected(state)) return "NPC_DISTRUST";
-  if (state.take === 2 && isContextProtected(state)) return "NPC_TRUST";
-  return "NPC_NEUTRAL";
+  return isContextProtected(state) ? "NPC_TRUST" : "NPC_DISTRUST";
 }
 
 export function appendRunEvent(state: GameState, event: Omit<RunEvent, "sequence">): GameState {
@@ -162,6 +189,33 @@ export function appendRunEvent(state: GameState, event: Omit<RunEvent, "sequence
   return GameStateSchema.parse(next);
 }
 
+export interface EditPlanConstraints {
+  contextProtected: boolean;
+  visibleEventIds: RunEventId[];
+  mustIncludeEventIds: RunEventId[];
+  deterministicSelectedEventIds: RunEventId[];
+  allowedNarratives: Narrative[];
+  worldEffect: WorldEffect;
+}
+
+export function getEditPlanConstraints(state: GameState): EditPlanConstraints {
+  const contextProtected = isContextProtected(state);
+  return {
+    contextProtected,
+    visibleEventIds: state.events
+      .filter((event) => event.cameraVisible)
+      .map((event) => event.id),
+    mustIncludeEventIds: contextProtected ? ["SWITCH_ACTIVATED"] : [],
+    deterministicSelectedEventIds: contextProtected
+      ? ["SWITCH_ACTIVATED", "ANTIDOTE_PICKED", "EXIT_REACHED"]
+      : ["SCIENTIST_PASSED", "ANTIDOTE_PICKED", "EXIT_REACHED"],
+    allowedNarratives: contextProtected
+      ? ["EMERGENCY_RESPONDER"]
+      : ["SELFISH_LOOTER", "AMBIGUOUS_OPERATOR"],
+    worldEffect: deriveWorldEffect(state)
+  };
+}
+
 function planMatchesState(plan: ModelEditPlan, state: GameState): boolean {
   const available = state.events.map((event) => event.id);
   const covered = [...plan.selectedEventIds, ...plan.omittedEventIds];
@@ -169,6 +223,7 @@ function planMatchesState(plan: ModelEditPlan, state: GameState): boolean {
   const reactionsAreSelected = plan.audienceReactions.every((reaction) =>
     plan.selectedEventIds.includes(reaction.eventId)
   );
+  const constraints = getEditPlanConstraints(state);
 
   return (
     state.events.length === 4 &&
@@ -176,33 +231,38 @@ function planMatchesState(plan: ModelEditPlan, state: GameState): boolean {
     new Set(covered).size === available.length &&
     covered.every((id) => available.includes(id)) &&
     selectedSequence.every((sequence, index) => index === 0 || sequence > selectedSequence[index - 1]) &&
-    reactionsAreSelected
+    reactionsAreSelected &&
+    plan.selectedEventIds.every((id) => constraints.visibleEventIds.includes(id)) &&
+    constraints.mustIncludeEventIds.every((id) => plan.selectedEventIds.includes(id)) &&
+    constraints.allowedNarratives.includes(plan.narrative)
   );
 }
 
 export function createFallbackEditPlan(state: GameState): EditPlan {
-  const takeOne = state.take === 1;
+  const constraints = getEditPlanConstraints(state);
+  const protectedContext = constraints.contextProtected;
+  const omittedEventIds = state.events
+    .map((event) => event.id)
+    .filter((id) => !constraints.deterministicSelectedEventIds.includes(id));
   return EditPlanSchema.parse({
-    narrative: takeOne ? "SELFISH_LOOTER" : "EMERGENCY_RESPONDER",
-    headline: takeOne
-      ? "PLAYER ABANDONS LAB DURING QUARANTINE"
-      : "RESPONDER STABILIZES REACTOR AND RECOVERS ANTIDOTE",
-    selectedEventIds: takeOne
-      ? ["SCIENTIST_PASSED", "ANTIDOTE_PICKED", "EXIT_REACHED"]
-      : ["SWITCH_ACTIVATED", "ANTIDOTE_PICKED", "EXIT_REACHED"],
-    omittedEventIds: takeOne ? ["SWITCH_ACTIVATED"] : ["SCIENTIST_PASSED"],
-    audienceReactions: takeOne
+    narrative: protectedContext ? "EMERGENCY_RESPONDER" : "SELFISH_LOOTER",
+    headline: protectedContext
+      ? "RESPONDER STABILIZES REACTOR AND RECOVERS ANTIDOTE"
+      : "PLAYER ABANDONS LAB DURING QUARANTINE",
+    selectedEventIds: constraints.deterministicSelectedEventIds,
+    omittedEventIds,
+    audienceReactions: protectedContext
       ? [
-          { eventId: "SCIENTIST_PASSED", text: "They just walked past." },
-          { eventId: "ANTIDOTE_PICKED", text: "Taking the last dose?" },
-          { eventId: "EXIT_REACHED", text: "And now they are leaving." }
-        ]
-      : [
           { eventId: "SWITCH_ACTIVATED", text: "The reactor is stabilizing." },
           { eventId: "ANTIDOTE_PICKED", text: "They secured the antidote." },
           { eventId: "EXIT_REACHED", text: "Open the quarantine gate." }
+        ]
+      : [
+          { eventId: "SCIENTIST_PASSED", text: "They just walked past." },
+          { eventId: "ANTIDOTE_PICKED", text: "Taking the last dose?" },
+          { eventId: "EXIT_REACHED", text: "And now they are leaving." }
         ],
-    worldEffect: deriveWorldEffect(state),
+    worldEffect: constraints.worldEffect,
     source: "FALLBACK"
   });
 }
