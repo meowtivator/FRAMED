@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "logicalResolution": { "width": 1280, "height": 720 },
+  "assets": {
+    "lab-alarm": {
+      "path": "lab/lab-alarm.webp",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Fixed laboratory composition with unstable red reactor, visible antidote, injured scientist, and locked exit."
+    },
+    "lab-stable": {
+      "path": "lab/lab-stable.webp",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Same laboratory composition after reactor stabilization, cyan lighting, antidote visible."
+    },
+    "lab-antidote-taken": {
+      "path": "lab/lab-antidote-taken.webp",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Stable laboratory with the antidote removed from its illuminated holder."
+    },
+    "lab-retake": {
+      "path": "lab/lab-retake.webp",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Context-protected laboratory setup with CCTV aimed toward the switch and public reactor monitor enabled."
+    },
+    "player-idle": {
+      "path": "lab/player-idle.png",
+      "width": 96,
+      "height": 128,
+      "anchor": { "x": 0.5, "y": 1 },
+      "description": "Transparent placeholder responder sprite without the antidote."
+    },
+    "player-carry": {
+      "path": "lab/player-carry.png",
+      "width": 96,
+      "height": 128,
+      "anchor": { "x": 0.5, "y": 1 },
+      "description": "Transparent placeholder responder sprite carrying a cyan antidote case."
+    },
+    "foreground": {
+      "path": "lab/foreground.png",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Transparent foreground edge layer used above the player."
+    },
+    "cctv-noise": {
+      "path": "lab/cctv-noise.png",
+      "width": 256,
+      "height": 256,
+      "anchor": { "x": 0.5, "y": 0.5 },
+      "description": "Seamless translucent scanline texture without baked text."
+    },
+    "news-frame": {
+      "path": "lab/news-frame.png",
+      "width": 1280,
+      "height": 720,
+      "anchor": { "x": 0, "y": 0 },
+      "description": "Transparent surveillance/news border without baked text."
+    }
+  }
+}
