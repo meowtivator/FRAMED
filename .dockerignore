@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-server
+playwright-report
+test-results
+.git
+.env
+.env.*
+!.env.example
+ChatGPT Image *.png
+service-account*.json
+credentials*.json
+*.log
+.DS_Store

@@ -1,5 +1,21 @@
 # MVP Acceptance
 
+## P0 release gate — Gemini is the adversarial editor
+
+- [ ] `compilePublicEvidence` separates internal incident truth from legally available public evidence.
+- [ ] Take 1 sends only vulnerable public evidence; hidden switch facts are not usable evidence.
+- [ ] Take 2 sends a camera-visible, protected switch and persistent reactor-status context.
+- [ ] Both takes use the same `MAXIMIZE_NEGATIVE_FRAMING` objective.
+- [ ] Gemini success supplies the validated event selection, shot directives, captions, headline, rationale, and reactions with `source: GEMINI`.
+- [ ] Gemini cannot invent, reorder, contradict, crop away, or omit protected evidence.
+- [ ] `worldEffect`, NPC trust, and door state are derived by the game engine after plan validation.
+- [ ] `DEMO_MODE` calls Gemini when configured and normalizes only legal/demo structure, not wording.
+- [ ] Gemini disabled, timeout, malformed output, and validation failure return `source: FALLBACK` without blocking play.
+- [ ] Broadcast visibly communicates `PUBLIC EVIDENCE → GEMINI EDIT PLAN → BROADCAST`.
+- [ ] Take 1 and Take 2 can immediately play provenance-tracked, pre-generated Gemini Omni reconstructions.
+- [ ] A missing pre-generated clip falls back to the local broadcast without waiting or dead-ending.
+- [ ] Omni disabled or timed out leaves the local Phaser broadcast and consequence loop unchanged.
+
 ## P0 release gate — context survives hostile editing
 
 - [ ] A player can explain that Take 1 failed because the switch was outside effective CCTV coverage and reactor status was not persistently public.

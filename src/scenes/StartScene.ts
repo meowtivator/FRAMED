@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { playGameCue, startGameAudio } from "../game/audio";
 import { mountSceneOverlay } from "../ui/sceneOverlay";
 
 export class StartScene extends Phaser.Scene {
@@ -7,6 +8,8 @@ export class StartScene extends Phaser.Scene {
   }
 
   create(): void {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.cameras.main.fadeIn(reducedMotion ? 0 : 160, 2, 8, 18);
     this.add.image(640, 360, "lab-alarm");
     this.add.rectangle(640, 360, 1280, 720, 0x020814, 0.68);
 
@@ -17,7 +20,7 @@ export class StartScene extends Phaser.Scene {
         <div class="start-grid">
           <header class="start-copy">
             <p class="eyebrow">AI-NATIVE MEDIA LITERACY PUZZLE</p>
-            <h1>OUT OF<br><span>CONTEXT</span></h1>
+            <h1>FRA<span>MED</span></h1>
             <p class="tagline">Survive the level. Survive the edit.</p>
             <p class="start-premise">
               Complete one emergency mission. Then watch an adversarial editor
@@ -35,8 +38,15 @@ export class StartScene extends Phaser.Scene {
       `
     );
 
-    overlay.get<HTMLButtonElement>("[data-testid='start-demo']").addEventListener("click", () => {
-      this.scene.start("LabScene", { take: 1 });
+    const start = overlay.get<HTMLButtonElement>("[data-testid='start-demo']");
+    start.addEventListener("click", () => {
+      start.disabled = true;
+      start.textContent = "LOADING TAKE 1…";
+      startGameAudio();
+      playGameCue("transition");
+      const duration = reducedMotion ? 0 : 180;
+      this.cameras.main.fadeOut(duration, 2, 8, 18);
+      this.time.delayedCall(duration, () => this.scene.start("LabScene", { take: 1 }));
     });
   }
 }

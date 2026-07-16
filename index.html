@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#020611" />
+    <meta
+      name="description"
+      content="FRAMED — an AI-native media-literacy puzzle game"
+    />
+    <title>FRAMED</title>
+    <style>
+      #sound-toggle {
+        position: fixed;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 50;
+        min-width: 7.5rem;
+        padding: 0.55rem 0.75rem;
+        color: #dffcff;
+        border: 1px solid rgb(141 249 255 / 45%);
+        background: rgb(2 8 20 / 88%);
+        font: 700 0.72rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+
+      #sound-toggle[aria-pressed="false"] {
+        color: #91a5b6;
+        border-color: rgb(145 165 182 / 32%);
+      }
+
+      #sound-toggle:focus-visible {
+        outline: 3px solid white;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <div id="game-shell" aria-label="FRAMED game">
+        <div id="game" role="img" aria-label="Science laboratory incident simulation"></div>
+        <div id="ui-layer"></div>
+        <div id="status-live" class="sr-only" aria-live="polite"></div>
+        <button
+          id="sound-toggle"
+          data-testid="sound-toggle"
+          type="button"
+          aria-label="Sound enabled. Turn sound off"
+          aria-pressed="true"
+        >SOUND ON</button>
+      </div>
+    </main>
+    <noscript>This game requires JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

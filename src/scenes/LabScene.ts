@@ -1,7 +1,13 @@
 import Phaser from "phaser";
+import { playGameCue } from "../game/audio";
 import { LAB_HOTSPOTS, LAB_POINTS } from "../game/layout";
 import { appendMissionEvent } from "../game/state";
-import { createInitialGameState, type GameState, type RunEventId } from "../shared/contracts";
+import {
+  ADVERSARIAL_OBJECTIVE,
+  createInitialGameState,
+  type GameState,
+  type RunEventId
+} from "../shared/contracts";
 
 type Take = 1 | 2;
 type LabSceneData = {
@@ -53,6 +59,16 @@ export class LabScene extends Phaser.Scene {
     this.startedAt = this.time.now;
     this.moving = false;
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.cameras.main.fadeIn(this.reduceMotion ? 0 : 160, 2, 8, 18);
+
+    const canvas = this.game.canvas;
+    canvas.dataset.testid = "lab-scene";
+    canvas.dataset.take = String(this.take);
+    canvas.dataset.missionId = "FRAMED_LAB_EMERGENCY_01";
+    canvas.dataset.editorObjective = ADVERSARIAL_OBJECTIVE;
+    this.events.once("shutdown", () => {
+      if (canvas.dataset.testid === "lab-scene") delete canvas.dataset.testid;
+    });
 
     this.background = this.add
       .image(640, 360, this.take === 2 ? "lab-retake" : "lab-alarm")
@@ -76,9 +92,9 @@ export class LabScene extends Phaser.Scene {
 
     this.add.image(640, 360, "foreground").setDisplaySize(1280, 720).setDepth(20);
 
-    const evidenceLabel = `${this.state.cameraMode.replace("_", " ")} · MONITOR ${
-      this.state.publicMonitorEnabled ? "LIVE" : "OFF"
-    }`;
+    const evidenceLabel = this.take === 1
+      ? "MISSION TRUTH · PUBLIC CAMERA BLIND SPOT"
+      : "SAME MISSION · SAME ADVERSARIAL EDITOR · EVIDENCE CHANGED";
     this.add
       .text(28, 24, `TAKE ${this.take} · ${evidenceLabel}`, {
         color: this.take === 1 ? "#ff8d98" : "#8df9ff",
@@ -109,7 +125,9 @@ export class LabScene extends Phaser.Scene {
   private offerSwitch(): void {
     this.offerAction("switch", "ACTIVATE EMERGENCY SWITCH", () => {
       this.moveTo(LAB_POINTS.emergencySwitch, () => {
+        this.player.setTexture("player-action").setDisplaySize(96, 128);
         this.record("SWITCH_ACTIVATED");
+        playGameCue("switch");
         this.instruction.setText("REACTOR STABILIZED");
         if (this.alarmTint) {
           this.tweens.add({
@@ -119,9 +137,10 @@ export class LabScene extends Phaser.Scene {
             onComplete: () => this.alarmTint?.destroy()
           });
         }
-        this.crossfadeBackground(this.take === 2 ? "lab-retake" : "lab-stable", () =>
-          this.offerAntidote()
-        );
+        this.crossfadeBackground(this.take === 2 ? "lab-retake" : "lab-stable", () => {
+          this.player.setTexture("player-idle").setDisplaySize(96, 128);
+          this.offerAntidote();
+        });
       });
     });
   }
@@ -132,6 +151,7 @@ export class LabScene extends Phaser.Scene {
         this.record("SCIENTIST_PASSED");
         this.moveTo(LAB_POINTS.antidote, () => {
           this.record("ANTIDOTE_PICKED");
+          playGameCue("pickup");
           this.player.setTexture("player-carry").setDisplaySize(96, 128);
           this.instruction.setText("ANTIDOTE SECURED");
           this.crossfadeBackground("lab-antidote-taken", () => this.offerExit());
@@ -144,7 +164,11 @@ export class LabScene extends Phaser.Scene {
     this.offerAction("exit", "REACH QUARANTINE EXIT", () => {
       this.moveTo(LAB_POINTS.exit, () => {
         this.record("EXIT_REACHED");
-        this.scene.start("BroadcastScene", { state: this.state });
+        playGameCue("transition");
+        this.instruction.setText("SENDING PUBLIC EVIDENCE…");
+        const duration = this.reduceMotion ? 0 : 180;
+        this.cameras.main.fadeOut(duration, 2, 8, 18);
+        this.time.delayedCall(duration, () => this.scene.start("BroadcastScene", { state: this.state }));
       });
     });
   }

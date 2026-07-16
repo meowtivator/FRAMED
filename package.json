@@ -1,5 +1,5 @@
 {
-  "name": "out-of-context",
+  "name": "framed",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,9 +8,11 @@
     "dev:web": "vite",
     "dev:server": "tsx watch server/index.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
-    "test": "vitest run",
-    "test:e2e": "playwright test",
-    "build": "vite build && tsc -p tsconfig.server.json",
+    "test": "vitest run tests",
+    "test:e2e": "npm run build && playwright test",
+    "build": "vite build && node scripts/check-client-secrets.mjs && tsc -p tsconfig.server.json",
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "generate:omni": "node scripts/generate-omni-reconstructions.mjs",
     "start": "node dist-server/server/index.js"
   },
   "engines": {
